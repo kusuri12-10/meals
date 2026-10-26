@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "meals-mcp",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-26",
+  "kv_namespaces": [
+    { "binding": "TIMETABLE_CACHE", "id": "bb3923666cae48a4b72d59c807eb866d" }
+  ]
+}

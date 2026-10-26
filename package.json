@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "mcp:dev": "npm --prefix mcp run dev",
+    "mcp:deploy": "npm --prefix mcp run deploy"
   },
   "devDependencies": {
     "@fullhuman/postcss-purgecss": "^8.0.0",
