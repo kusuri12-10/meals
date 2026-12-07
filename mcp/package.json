@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node test.mjs"
+    "test": "node test.mjs",
+    "test:discord": "node --test discord.test.mjs",
+    "discord:register": "node --env-file=../.env register-discord.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.3.1",

@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS channels (
+  guild_id TEXT PRIMARY KEY,
+  channel_id TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS deliveries (
+  id TEXT PRIMARY KEY
+);

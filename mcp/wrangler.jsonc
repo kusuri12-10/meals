@@ -3,6 +3,10 @@
   "name": "meals-mcp",
   "main": "worker.js",
   "compatibility_date": "2026-10-26",
+  "triggers": { "crons": ["30 2 * * *", "30 7 * * *"] },
+  "d1_databases": [
+    { "binding": "DISCORD_DB", "database_name": "meals-discord", "database_id": "0024e848-e250-409e-8fa5-7168a8b8b60f" }
+  ],
   "kv_namespaces": [
     { "binding": "TIMETABLE_CACHE", "id": "bb3923666cae48a4b72d59c807eb866d" }
   ]
