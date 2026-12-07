@@ -2,7 +2,7 @@
 
 대덕소프트웨어마이스터고등학교의 급식과 시간표를 조회하는 서비스입니다.
 
-[급식 웹사이트](https://meals-info.vercel.app/) · [Discord 서버에 추가](https://discord.com/oauth2/authorize?client_id=1579407574820847728&integration_type=0&scope=bot%20applications.commands&permissions=3072) · [개인 앱으로 추가](https://discord.com/oauth2/authorize?client_id=1579407574820847728&integration_type=1&scope=applications.commands)
+[급식 웹사이트](https://meals-info.vercel.app/) · [Discord 서버에 추가](https://discord.com/oauth2/authorize?client_id=1579407574820847728&integration_type=0&scope=bot%20applications.commands&permissions=19456) · [개인 앱으로 추가](https://discord.com/oauth2/authorize?client_id=1579407574820847728&integration_type=1&scope=applications.commands)
 
 초대 링크에서 서버 또는 개인 계정을 선택해 추가한 뒤 `/급식`을 입력하세요. 서버 알림을 받으려면 서버에 추가해야 합니다.
 

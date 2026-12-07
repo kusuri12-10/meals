@@ -33,6 +33,37 @@ test('Discord 서명 검증, PING 응답, 변조 차단', async () => {
   assert.equal((await handleDiscord(make(body + ' '), { DISCORD_PUBLIC_KEY: key }, {})).status, 401)
 })
 
+test('급식 명령어의 지연 응답에 카드 전달', async () => {
+  const original = globalThis.fetch
+  const pair = await crypto.subtle.generateKey('Ed25519', true, ['sign', 'verify'])
+  const key = Buffer.from(await crypto.subtle.exportKey('raw', pair.publicKey)).toString('hex')
+  const body = JSON.stringify({ type: 2, application_id: '1', token: 'test', data: { name: '급식', options: [
+    { name: '날짜', value: '2026-12-07' }, { name: '식사', value: '석식' },
+  ] } })
+  const timestamp = String(Math.floor(Date.now() / 1000))
+  const signature = Buffer.from(await crypto.subtle.sign('Ed25519', pair.privateKey, new TextEncoder().encode(timestamp + body))).toString('hex')
+  let pending
+  let sent
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes('vercel.app')) return Response.json({ mealServiceDietInfo: [{}, { row: [
+      { MLSV_YMD: '20261207', MMEAL_SC_NM: '석식', DDISH_NM: '백미밥', CAL_INFO: '1029 kcal' },
+    ] }] })
+    sent = JSON.parse(init.body)
+    return Response.json({ id: '2' })
+  }
+  try {
+    const response = await handleDiscord(new Request('https://test/discord', { method: 'POST', body,
+      headers: { 'X-Signature-Timestamp': timestamp, 'X-Signature-Ed25519': signature },
+    }), { DISCORD_PUBLIC_KEY: key }, { waitUntil(task) { pending = task } })
+    assert.equal((await response.json()).type, 5)
+    await pending
+    assert.equal(sent.content, '')
+    assert.equal(sent.embeds[0].color, 0x0BC2F5)
+    assert.equal(sent.embeds[0].description, '백미밥')
+    assert.deepEqual(sent.allowed_mentions, { parse: [] })
+  } finally { globalThis.fetch = original }
+})
+
 test('급식 조회·주말 알림·중복 방지·급식 없으면 미발송', async () => {
   const original = globalThis.fetch
   const sent = []
@@ -58,13 +89,18 @@ test('급식 조회·주말 알림·중복 방지·급식 없으면 미발송', 
   } } }
   try {
     const content = await runCommand({ data: { name: '급식', options: [{ name: '날짜', value: '2026-12-06' }, { name: '식사', value: '중식' }] } }, env)
-    assert.match(content, /밥\n국/)
+    assert.deepEqual(content, { content: '', embeds: [{
+      title: '🍽️ 2026-12-06 중식', description: '밥\n국', color: 0x0BC2F5,
+      footer: { text: '🔥 700 kcal' },
+    }] })
     const event = { cron: '30 2 * * *', scheduledTime: Date.parse('2026-12-06T02:30:00Z') }
     await sendAlerts(event, env)
     await sendAlerts(event, env)
     assert.equal(sent.length, 1)
+    assert.deepEqual(sent[0].embeds, content.embeds)
     assert.deepEqual(sent[0].allowed_mentions, { parse: [] })
     available = false
+    assert.match(await runCommand({ data: { name: '급식', options: [{ name: '날짜', value: '2026-12-06' }, { name: '식사', value: '중식' }] } }, env), /급식이 없습니다/)
     await sendAlerts({ ...event, scheduledTime: Date.parse('2026-12-07T02:30:00Z') }, env)
     assert.equal(sent.length, 1)
   } finally { globalThis.fetch = original }

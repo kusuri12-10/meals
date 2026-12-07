@@ -42,7 +42,12 @@ async function mealMessage(date, type) {
   if (!text.startsWith('{')) return null
   const meal = JSON.parse(text).meals.find(meal => meal.type === type)
   if (!meal) return null
-  return `🍽️ **${date} ${type}**\n${meal.menu.join('\n')}\n🔥 ${meal.calories} kcal`
+  return { content: '', embeds: [{
+    title: `🍽️ ${date} ${type}`,
+    description: meal.menu.join('\n').slice(0, 4096),
+    color: 0x0BC2F5,
+    footer: { text: `🔥 ${meal.calories} kcal` },
+  }] }
 }
 
 export async function runCommand(interaction, env) {
@@ -112,7 +117,8 @@ export async function handleDiscord(request, env, ctx) {
       content = `처리에 실패했습니다: ${error.message}`
     }
     await discord(`/webhooks/${interaction.application_id}/${interaction.token}/messages/@original`, env, 'PATCH', {
-      content: content.slice(0, 2000), allowed_mentions: { parse: [] },
+      ...(typeof content === 'string' ? { content: content.slice(0, 2000), embeds: [] } : content),
+      allowed_mentions: { parse: [] },
     })
   })())
   return Response.json({ type: 5, data: interaction.data.name === '알림' ? { flags: 64 } : {} })
@@ -130,7 +136,7 @@ export async function sendAlerts(controller, env) {
     const claim = await env.DISCORD_DB.prepare('INSERT OR IGNORE INTO deliveries (id) VALUES (?)').bind(key).run()
     if (!claim.meta.changes) continue
     try {
-      await discord(`/channels/${row.channel_id}/messages`, env, 'POST', { content: content.slice(0, 2000), allowed_mentions: { parse: [] } })
+      await discord(`/channels/${row.channel_id}/messages`, env, 'POST', { ...content, allowed_mentions: { parse: [] } })
     } catch (error) {
       // shortcut: uncertain network outcomes keep the claim to avoid duplicate messages; inspect Worker logs for missed alerts.
       console.error(`급식 알림 실패 (${row.guild_id}):`, error.message)
