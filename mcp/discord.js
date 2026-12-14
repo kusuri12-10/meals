@@ -6,7 +6,8 @@ const choice = value => ({ name: value, value })
 const dateOption = { type: 3, name: '날짜', description: 'YYYY-MM-DD (생략하면 KST 오늘)' }
 export const commands = [
   { name: '급식', description: '대덕소마고 급식 조회', integration_types: [0, 1], contexts: [0, 1, 2], options: [
-    { type: 3, name: '식사', description: '생략하면 현재 KST 시간에 따라 선택', choices: meals.map(choice) }, dateOption,
+    { type: 3, name: '식사', description: '생략하면 현재 KST 시간에 따라 선택', choices: meals.map(choice) },
+    { ...dateOption, description: 'YYYY-MM-DD, 오늘, 내일 (생략하면 KST 오늘)' },
   ] },
   { name: '시간표', description: '대덕소마고 시간표 조회', integration_types: [0, 1], contexts: [0, 1, 2], options: [
     { type: 3, name: '학년반', description: '학년-반', required: true,
@@ -52,9 +53,12 @@ async function mealMessage(date, type) {
 
 export async function runCommand(interaction, env) {
   const options = Object.fromEntries((interaction.data.options ?? []).map(option => [option.name, option.value]))
-  const now = kstNow()
-  const date = options.날짜 ?? now.date
+  const timestamp = Date.now()
+  const now = kstNow(timestamp)
+  let date = options.날짜 ?? now.date
   if (interaction.data.name === '급식') {
+    if (date === '오늘') date = now.date
+    if (date === '내일') date = kstNow(timestamp + 24 * 60 * 60 * 1000).date
     const type = options.식사 ?? now.meal
     if (!meals.includes(type)) throw new Error('식사 선택이 올바르지 않습니다.')
     return await mealMessage(date, type) ?? `${date} ${type} 급식이 없습니다.`

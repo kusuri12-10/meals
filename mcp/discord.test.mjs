@@ -15,6 +15,29 @@ test('명령어 선택지와 설치 범위', () => {
   assert.deepEqual(commands[2].integration_types, [0])
 })
 
+test('급식 날짜의 오늘·내일을 KST로 처리하고 월말·연말을 넘김', async t => {
+  const original = globalThis.fetch
+  let timestamp
+  t.mock.method(Date, 'now', () => timestamp)
+  globalThis.fetch = async () => Response.json({ mealServiceDietInfo: [{}, { row: [] }] })
+  try {
+    for (const [time, today, tomorrow] of [
+      ['2026-12-14T14:59:00Z', '2026-12-14', '2026-12-15'],
+      ['2026-12-14T15:00:00Z', '2026-12-15', '2026-12-16'],
+      ['2026-12-31T14:59:00Z', '2026-12-31', '2027-01-01'],
+      ['2028-02-28T14:59:00Z', '2028-02-28', '2028-02-29'],
+    ]) {
+      timestamp = Date.parse(time)
+      for (const [input, expected] of [['오늘', today], ['내일', tomorrow], [undefined, today], ['2026-01-01', '2026-01-01']]) {
+        const options = [{ name: '식사', value: '중식' }]
+        if (input !== undefined) options.push({ name: '날짜', value: input })
+        assert.equal(await runCommand({ data: { name: '급식', options } }, {}), `${expected} 중식 급식이 없습니다.`)
+      }
+    }
+    await assert.rejects(runCommand({ data: { name: '급식', options: [{ name: '날짜', value: '모레' }] } }, {}), /날짜/)
+  } finally { globalThis.fetch = original }
+})
+
 test('잘못된 날짜·학년반 및 권한 없는 설정 거부', async () => {
   const call = (name, options) => runCommand({ data: { name, options } }, {})
   await assert.rejects(call('급식', [{ name: '날짜', value: '2026-02-30' }]), /날짜/)
