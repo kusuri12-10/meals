@@ -1,3 +1,62 @@
+/* Page navigation and timetable use the existing meals tokens. */
+[hidden] { display: none !important; }
+.meals-page { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.page-nav { display: flex; gap: 4px; margin-left: auto; margin-right: 12px; }
+.page-nav a { color: rgb(var(--text-muted)); text-decoration: none; font-size: 14px; padding: 8px 16px; border-radius: 8px; }
+.page-nav a[aria-current="page"] { color: rgb(var(--text)); background: rgb(var(--surface)); }
+.page-nav a:hover { color: rgb(var(--text)); }
+.view-timetable { overflow-y: auto; height: auto; min-height: 100vh; }
+.view-timetable main { flex: none; }
+.timetable-page { padding: 12px 0 24px; }
+.tt-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.tt-school { font-size: 13px; color: rgb(var(--text-muted)); margin-bottom: 8px; }
+.tt-heading h2 { font-size: 26px; letter-spacing: -1px; font-weight: 650; }
+.tt-class { display: flex; gap: 12px; }
+.tt-class label { display: flex; flex-direction: column; gap: 7px; color: rgb(var(--text-secondary)); font-size: 12px; }
+.tt-class select { font: inherit; font-size: 14px; color: rgb(var(--text)); background: rgb(var(--card)); border: 1px solid rgb(var(--border)); border-radius: 8px; padding: 10px 28px 10px 12px; }
+.tt-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.tt-week { display: flex; align-items: center; gap: 12px; }
+.tt-week-btn { display: grid; place-items: center; width: 36px; height: 36px; aspect-ratio: 1; flex-shrink: 0; border: 0; border-radius: 8px; background: rgb(var(--surface)); color: rgb(var(--text)); font-size: 18px; }
+.tt-week-btn:hover { background: rgb(var(--border-strong)); }
+.tt-week-btn svg { width: 18px; height: 18px; }
+.tt-week h3 { font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tt-today { color: rgb(var(--text-secondary)); border: 1px solid rgb(var(--border)); padding: 8px 14px; border-radius: 8px; }
+.tt-table-wrap { overflow-x: auto; border: 1px solid rgb(var(--border)); border-radius: 12px; background: rgb(var(--card)); }
+.tt-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.tt-caption { text-align: left; padding: 14px 20px; color: rgb(var(--text-muted)); font-size: 12px; border-bottom: 1px solid rgb(var(--border)); }
+.tt-table th, .tt-table td { text-align: center; border-right: 1px solid rgb(var(--border)); border-bottom: 1px solid rgb(var(--border)); }
+.tt-table tr > :last-child { border-right: none; }
+.tt-table tbody tr:last-child > * { border-bottom: none; }
+.tt-table thead th { height: 56px; font-weight: 500; position: relative; color: rgb(var(--text-secondary)); font-size: 14px; background: rgb(var(--surface)); }
+.tt-table thead strong { display: block; font-size: 22px; font-weight: 500; margin-top: 4px; }
+.tt-table thead small { color: var(--primary); font-size: 10px; position: absolute; bottom: 5px; left: 0; right: 0; }
+.tt-table tbody th { font-size: 18px; font-weight: 500; color: rgb(var(--text-secondary)); background: rgba(var(--surface), .55); }
+.tt-table tbody th small { display: block; font-size: 10px; font-weight: 400; margin-top: 2px; }
+.tt-table td { height: 64px; font-size: 14px; padding: 8px; overflow-wrap: anywhere; }
+.tt-table .tt-current { background: rgba(11, 194, 245, .045); }
+.tt-table thead .tt-current { background: rgb(var(--surface)); color: var(--primary); }
+.tt-table thead .tt-current strong { color: var(--primary); }
+.tt-empty { color: rgb(var(--text-faint)); }
+.tt-note { font-size: 12px; color: rgb(var(--text-muted)); margin-top: 16px; line-height: 1.7; }
+.page-nav a:focus-visible, .tt-class select:focus-visible, .tt-toolbar button:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (max-width: 767px) {
+  .page-nav { margin-right: 8px; }
+  .page-nav a { padding: 8px 11px; }
+  .tt-heading { align-items: flex-start; flex-direction: column; gap: 20px; margin-bottom: 24px; }
+  .tt-heading h2 { font-size: 24px; }
+  .tt-class { flex-shrink: 0; }
+  .tt-class label { flex: 1; }
+  .tt-week { gap: 6px; }
+  .tt-week h3 { font-size: 12px; }
+  .tt-week-btn { width: 32px; height: 32px; }
+  .tt-class select { padding: 8px; font-size: 12px; }
+  .tt-toolbar { gap: 8px; flex-wrap: wrap; }
+  .tt-table td { font-size: 11px; padding: 5px 3px; height: 64px; word-break: keep-all; }
+  .tt-table thead th { height: 52px; font-size: 12px; }
+  .tt-table tbody th { font-size: 15px; }
+  .tt-caption { padding: 12px; }
+  .view-timetable main { flex: none; }
+}
 /* ── CSS Variables ── */
 :root {
   --bg: 15, 15, 20;

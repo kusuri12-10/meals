@@ -1,4 +1,5 @@
 import '../index.css'
+import { initTimetable } from './timetable.js'
 import {
   TODAY, currentDate, isLightMode, isCalendarOpen, currentMealTab,
   setCurrentDate, setIsLightMode, setIsCalendarOpen, setCalendarMonth, setCurrentMealTab,
@@ -203,3 +204,4 @@ document.addEventListener('mousedown', e => {
 document.body.classList.toggle('light', isLightMode)
 renderAll()
 renderMeals()
+initTimetable()

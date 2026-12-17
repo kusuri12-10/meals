@@ -40,11 +40,17 @@
         <span class="logo-dot"></span>
         meals
       </h1>
-      <button class="theme-btn" id="themeBtn" aria-label="다크 모드로 전환"></button>
+      <nav class="page-nav" aria-label="페이지 선택">
+        <a href="#meals" id="mealsLink">급식</a>
+        <a href="#timetable" id="timetableLink">시간표</a>
+      </nav>
+      <button class="theme-btn" id="themeBtn" aria-label="테마 전환"></button>
+
     </div>
   </header>
 
   <main>
+    <section id="mealsPage" class="meals-page" aria-label="급식">
     <div class="date-nav" id="dateNav">
       <div class="date-nav-row">
         <button class="nav-btn" id="prevBtn" aria-label="이전 날짜">
@@ -71,6 +77,15 @@
       <span class="dot" data-meal="1"></span>
       <span class="dot" data-meal="2"></span>
     </div>
+    </section>
+    <section id="timetablePage" class="timetable-page" aria-label="시간표" hidden>
+      <div class="tt-toolbar">
+        <div class="tt-week"><button id="ttPrev" class="tt-week-btn" aria-label="이전 주"></button><h3 id="ttWeek"></h3><button id="ttNext" class="tt-week-btn" aria-label="다음 주"></button></div>
+        <div class="tt-class"><select id="ttClass" aria-label="학급 선택"></select></div>
+      </div>
+      <div class="tt-table-wrap"><table class="tt-table" id="ttTable"></table></div>
+      <p id="ttStatus" class="tt-note" role="status"></p>
+    </section>
   </main>
 
   <footer>

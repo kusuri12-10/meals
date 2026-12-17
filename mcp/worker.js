@@ -1,5 +1,6 @@
 import { getMeals, getTimetable } from './school-data.js'
 import { handleDiscord, sendAlerts } from './discord.js'
+import { handleTimetable } from './timetable-api.js'
 import { createMcpHandler } from 'agents/mcp/server'
 import { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
@@ -33,6 +34,7 @@ export default {
     await sendAlerts(controller, env)
   },
   fetch(request, env, ctx) {
+    if (new URL(request.url).pathname === '/api/timetable') return handleTimetable(request, env)
     if (new URL(request.url).pathname === '/discord') return handleDiscord(request, env, ctx)
     if (new URL(request.url).pathname !== '/mcp') return new Response('Not found', { status: 404 })
     return createMcpHandler(() => createServer(env))(request, env, ctx)
