@@ -171,7 +171,9 @@ test('시간표 조회는 학년반 전달 및 캐시 재사용', async () => {
   }
   try {
     const interaction = { data: { name: '시간표', options: [{ name: '학년반', value: '3-4' }, { name: '날짜', value: '2026-12-07' }] } }
-    assert.match(await runCommand(interaction, env), /1교시: 국어\n2교시: 수학/)
+    assert.deepEqual(await runCommand(interaction, env), { content: '', embeds: [{
+      title: '📚 2026-12-07 3-4 시간표', description: '1교시: 국어\n2교시: 수학', color: 0x0BC2F5,
+    }] })
     await runCommand(interaction, env)
     assert.equal(calls, 1)
   } finally { globalThis.fetch = original }

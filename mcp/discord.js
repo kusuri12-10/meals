@@ -67,8 +67,11 @@ export async function runCommand(interaction, env) {
     if (!/^[1-3]-[1-4]$/.test(options.학년반)) throw new Error('학년반 선택이 올바르지 않습니다.')
     const [grade, className] = options.학년반.split('-').map(Number)
     const result = JSON.parse((await getTimetable(env, { date, grade, className })).content[0].text)
-    return `📚 **${date} ${options.학년반} 시간표**\n` +
-      (result.timetable.map(row => `${row.period}교시: ${row.subject}`).join('\n') || '시간표가 없습니다.')
+    return { content: '', embeds: [{
+      title: `📚 ${date} ${options.학년반} 시간표`,
+      description: (result.timetable.map(row => `${row.period}교시: ${row.subject}`).join('\n') || '시간표가 없습니다.').slice(0, 4096),
+      color: 0x0BC2F5,
+    }] }
   }
   if (interaction.data.name !== '알림') throw new Error('지원하지 않는 명령어입니다.')
   if (!interaction.guild_id || !(BigInt(interaction.member?.permissions ?? 0) & (32n | 8n))) {
