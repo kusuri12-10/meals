@@ -2,6 +2,7 @@ import '../index.css'
 import {
   TODAY, currentDate, isLightMode, isCalendarOpen, currentMealTab,
   setCurrentDate, setIsLightMode, setIsCalendarOpen, setCalendarMonth, setCurrentMealTab,
+  themePreference, saveThemePreference,
 } from './state.js'
 import { renderAll, renderMeals, renderThemeBtn, renderCalendar, renderMealDots } from './render.js'
 
@@ -13,15 +14,24 @@ function applyTheme(isLight) {
   renderThemeBtn()
 }
 
-colorScheme.addEventListener('change', (event) => applyTheme(event.matches))
+colorScheme.addEventListener('change', (event) => {
+  if (!themePreference) applyTheme(event.matches)
+})
+document.getElementById('themeBtn').addEventListener('click', () => {
+  const isLight = !isLightMode
+  saveThemePreference(isLight)
+  applyTheme(isLight)
+})
 
 const installDialog = document.getElementById('installDialog')
 let installPrompt
 
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault()
+  if (localStorage.getItem('meals:install-prompt-shown') === '1') return
   installPrompt = event
   installDialog.showModal()
+  localStorage.setItem('meals:install-prompt-shown', '1')
 })
 
 document.getElementById('installBtn').addEventListener('click', async () => {
@@ -146,9 +156,6 @@ if (mealGrid) {
 }
 
 // Global Event Listeners
-document.getElementById('themeBtn').addEventListener('click', () => {
-  applyTheme(!isLightMode)
-})
 
 document.getElementById('prevBtn').addEventListener('click', () => {
   const d = new Date(currentDate)

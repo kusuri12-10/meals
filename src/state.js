@@ -1,6 +1,18 @@
 export const TODAY = new Date()
 export let currentDate = new Date(TODAY)
-export let isLightMode = matchMedia('(prefers-color-scheme: light)').matches
+export let themePreference = null
+try {
+  const savedTheme = localStorage.getItem('meals:theme')
+  if (savedTheme === 'light' || savedTheme === 'dark') themePreference = savedTheme
+} catch { /* Fall back to the browser preference when storage is unavailable. */ }
+export let isLightMode = themePreference
+  ? themePreference === 'light'
+  : matchMedia('(prefers-color-scheme: light)').matches
+
+export function saveThemePreference(isLight) {
+  themePreference = isLight ? 'light' : 'dark'
+  try { localStorage.setItem('meals:theme', themePreference) } catch { /* Keep the selection for this visit. */ }
+}
 export let isCalendarOpen = false
 export let calendarMonth = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1)
 
